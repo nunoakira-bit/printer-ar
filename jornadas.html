@@ -1,0 +1,436 @@
+<title>Pontos de Contato EOS Suite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: mapa de canais em árvore (organograma) no topo, depois matriz jornada × canal, implantadores e lacunas. Cores de categoria emprestadas do CMYK de impressão. */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#141a26; --muted:#5b6475; --line:#d7dce5;
+  --c:#0089b8; --c-soft:#e1f3fa;      /* digital próprio */
+  --m:#c4126b; --m-soft:#fbe5f0;      /* massa: e-mail */
+  --y:#a87700; --y-soft:#fbf1d6;      /* humano: implantadores */
+  --k:#2f6b3f; --k-soft:#e3f1e6;      /* whatsapp direto */
+  --ok:#2f7d4a; --warn:#b06a00; --todo:#7a4fc2;
+  --display:"Archivo", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141c; --surface:#181e29; --ink:#e8ecf3; --muted:#9aa4b6; --line:#2c3443;
+  --c:#4cc3ec; --c-soft:#13303c; --m:#f0629f; --m-soft:#3a1729; --y:#e6b43c; --y-soft:#3a2f12; --k:#6cc286; --k-soft:#18301f;
+  --ok:#6cc286; --warn:#e6a44c; --todo:#b394f0; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#10141c; --surface:#181e29; --ink:#e8ecf3; --muted:#9aa4b6; --line:#2c3443;
+  --c:#4cc3ec; --c-soft:#13303c; --m:#f0629f; --m-soft:#3a1729; --y:#e6b43c; --y-soft:#3a2f12; --k:#6cc286; --k-soft:#18301f;
+  --ok:#6cc286; --warn:#e6a44c; --todo:#b394f0; color-scheme:dark;}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0;max-width:68ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:12px}
+.lede{color:var(--muted);font-size:16px}
+section{display:flex;flex-direction:column;gap:16px}
+.sec-head{display:flex;flex-direction:column;gap:6px}
+.cmyk{display:flex;gap:4px}
+.cmyk i{width:14px;height:14px;border-radius:50%;display:block}
+
+/* legenda */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+/* organograma */
+.tree-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px 20px}
+.tree{min-width:1080px}
+.tree ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;position:relative}
+.tree li{position:relative;padding:22px 8px 0;display:flex;flex-direction:column;align-items:center;flex:1 1 0;min-width:0}
+.tree > ul > li{padding-top:0}
+/* conectores */
+.tree li::before,.tree li::after{content:"";position:absolute;top:0;width:50%;height:22px;border-top:2px solid var(--line)}
+.tree li::before{right:50%}
+.tree li::after{left:50%;border-left:2px solid var(--line)}
+.tree li:first-child::before,.tree li:last-child::after{border-top:0}
+.tree li:last-child::before{border-right:2px solid var(--line);border-top:2px solid var(--line)}
+.tree li:last-child::after{border:0}
+.tree li:only-child::before{border-top:0}
+.tree li:only-child::after{border-top:0}
+.tree li:first-child::after{border-radius:6px 0 0 0}
+.tree li:last-child::before{border-radius:0 6px 0 0}
+.tree > ul > li::before,.tree > ul > li::after{display:none}
+.tree ul ul::before{content:"";position:absolute;top:0;left:50%;height:0;border-left:2px solid var(--line)}
+.tree li > .node + ul{padding-top:0}
+.tree li > .node + ul::before{top:-0px}
+.stem{width:2px;height:22px;background:var(--line)}
+
+.node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;max-width:230px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.node .t{font-family:var(--display);font-weight:700;font-size:14px}
+.node .d{color:var(--muted)}
+.node.root{max-width:340px;background:var(--ink);color:var(--bg);border-color:var(--ink);text-align:center;padding:14px 18px}
+.node.root .t{font-size:17px}
+.node.root .d{color:var(--bg);opacity:.75}
+.node.cat{border-top-width:4px}
+.node.cat.c{border-top-color:var(--c);background:var(--c-soft)}
+.node.cat.m{border-top-color:var(--m);background:var(--m-soft)}
+.node.cat.y{border-top-color:var(--y);background:var(--y-soft)}
+.node.cat.k{border-top-color:var(--k);background:var(--k-soft)}
+.node.leaf.c{border-left:3px solid var(--c)}
+.node.leaf.m{border-left:3px solid var(--m)}
+.node.leaf.y{border-left:3px solid var(--y)}
+.node.leaf.k{border-left:3px solid var(--k)}
+.node .url{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
+.chip{display:inline-block;align-self:flex-start;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid currentColor;font-weight:500}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.todo{color:var(--todo)}
+.tree .vstack{list-style:none;display:flex;flex-direction:column;gap:8px;align-items:center;width:100%;padding-top:22px;position:relative}
+.tree .vstack::before{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--line)}
+.tree .vstack > li{padding:0;width:100%}
+.tree .vstack > li::before,.tree .vstack > li::after{display:none}
+
+/* fichas de canal */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .bar{height:4px;border-radius:2px;width:40px}
+.card dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.card dt{color:var(--muted);font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+.card dd{margin:0;min-width:0}
+
+/* matriz */
+.table-scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody th{font-weight:600;min-width:180px}
+tbody th small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.matrix td{text-align:center;min-width:86px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%}
+.dot.p{background:var(--ink)}
+.dot.s{border:2px solid var(--muted)}
+.dot.f{border:2px dashed var(--todo)}
+th.colc{color:var(--c)} th.colm{color:var(--m)} th.coly{color:var(--y)} th.colk{color:var(--k)}
+
+/* insights */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.ins{border-left:3px solid var(--ink);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.ins strong{font-family:var(--display)}
+.ins p{color:var(--muted);font-size:14px}
+.big{font-family:var(--display);font-weight:800;font-size:28px;line-height:1}
+.note{font-size:13px;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:11px;color:var(--todo);border:1px dashed var(--todo);border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+/* dados do site */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.kpi .v{font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bars{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.bar-row{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center}
+.bar-row .lab{min-width:0;overflow-wrap:anywhere}
+.bar-track{height:12px;background:var(--bg);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--muted);border-radius:3px}
+.bar-fill.hi{background:var(--c)}
+.bar-row .n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.journeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.journey{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.step{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 7px}
+.step.out{border-style:dashed}
+.arrow{color:var(--muted)}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.verdict ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;max-width:80ch}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="cmyk" aria-hidden="true"><i style="background:var(--c)"></i><i style="background:var(--m)"></i><i style="background:var(--y)"></i><i style="background:var(--k)"></i></div>
+    <span class="eyebrow">Printer do Brasil · Marketing · Mapa de comunicação</span>
+    <h1>Pontos de contato com clientes da EOS Suite</h1>
+    <p class="lede">Todos os canais que temos hoje para falar com quem usa a EOS Suite, quem é responsável por cada um, o que já funciona e o que ainda precisa ser construído. Base para decidir por onde sai cada tipo de comunicado.</p>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--c)"></i>Canais digitais próprios</span>
+      <span><i class="sw" style="background:var(--m)"></i>Disparo em massa</span>
+      <span><i class="sw" style="background:var(--y)"></i>Relacionamento via implantadores</span>
+      <span><i class="sw" style="background:var(--k)"></i>Contato direto</span>
+      <span><span class="chip ok">Ativo</span></span>
+      <span><span class="chip warn">Informal / sem padrão</span></span>
+      <span><span class="chip todo">A desenvolver</span></span>
+    </div>
+  </header>
+
+  <!-- ORGANOGRAMA -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Organograma</span>
+      <h2>Mapa de canais</h2>
+    </div>
+    <div class="tree-scroll">
+      <div class="tree">
+        <ul>
+          <li>
+            <div class="node root"><span class="t">Comunicação com clientes EOS Suite</span><span class="d">Gestores, TI e usuários finais das instituições</span></div>
+            <div class="stem"></div>
+            <ul>
+              <!-- SITE -->
+              <li>
+                <div class="node cat c"><span class="t">Site institucional</span><span class="url">printerdobrasil.com.br</span><span class="d">Público amplo, alcance passivo</span></div>
+                <ul class="vstack">
+                  <li><div class="node leaf c"><span class="t">Banner na home</span><span class="d">Novidades, lançamentos, campanhas</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf c"><span class="t">Popup do site</span><span class="d">Avisos de destaque por período</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf c"><span class="t">Página /suporte</span><span class="d">2ª página mais vista; porta de entrada de 22% das sessões</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf c"><span class="t">Portal de chamados</span><span class="url">printerdobrasil.tins.com.br</span><span class="d">Destino do botão “Abrir chamado”, a ação nº 1 do site</span><span class="chip todo">Avaliar aviso</span></div></li>
+                </ul>
+              </li>
+              <!-- EOS SUITE -->
+              <li>
+                <div class="node cat c"><span class="t">Dentro da EOS Suite</span><span class="url">eossuite.com.br/auth-app/login</span><span class="d">Só quem usa a plataforma</span></div>
+                <ul class="vstack">
+                  <li><div class="node leaf c"><span class="t">Popup ao logar</span><span class="d">Aviso exibido no acesso à suite</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf c"><span class="t">Central de notificações</span><span class="d">Avisos persistentes dentro da suite, com histórico e segmentação</span><span class="chip todo">A desenvolver</span></div></li>
+                </ul>
+              </li>
+              <!-- EMAIL -->
+              <li>
+                <div class="node cat m"><span class="t">E-mail para a base</span><span class="d">Disparo para todos os clientes cadastrados</span></div>
+                <ul class="vstack">
+                  <li><div class="node leaf m"><span class="t">Comunicado geral</span><span class="d">Mudanças, manutenção, novidades</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf m"><span class="t">Segmentado por cliente / perfil</span><span class="d">Gestor, TI, usuário final</span><span class="chip todo">A estruturar</span></div></li>
+                </ul>
+              </li>
+              <!-- IMPLANTADORES -->
+              <li>
+                <div class="node cat y"><span class="t">Implantadores</span><span class="d">Jesus · Chrys · Danilo · Kevin · Yuri</span><span class="d">Contato no dia a dia com cada instituição</span></div>
+                <ul class="vstack">
+                  <li><div class="node leaf y"><span class="t">WhatsApp individual / gestores</span><span class="d">Usado por 4 de 5 implantadores</span><span class="chip warn">Sem padrão</span></div></li>
+                  <li><div class="node leaf y"><span class="t">Presencial</span><span class="d">Conversa com responsável do setor</span><span class="chip warn">Sem padrão</span></div></li>
+                  <li><div class="node leaf y"><span class="t">E-mail de formalização</span><span class="d">Registro do que foi combinado</span><span class="chip warn">Às vezes</span></div></li>
+                  <li><div class="node leaf y"><span class="t">Comunicado interno / circular</span><span class="d">Pedido à TI ou gestão do cliente para avisar os setores</span><span class="chip warn">Sob demanda</span></div></li>
+                  <li><div class="node leaf y"><span class="t">Cartazes impressos</span><span class="d">Fixados nos setores e perto dos equipamentos</span><span class="chip todo">Fluxo a criar</span></div></li>
+                </ul>
+              </li>
+              <!-- WHATSAPP -->
+              <li>
+                <div class="node cat k"><span class="t">WhatsApp direto</span><span class="d">Contato da empresa com pessoas-chave</span></div>
+                <ul class="vstack">
+                  <li><div class="node leaf k"><span class="t">Mensagem individual</span><span class="d">Gestores e contatos de TI</span><span class="chip ok">Ativo</span></div></li>
+                  <li><div class="node leaf k"><span class="t">Lista de transmissão</span><span class="d">Avisos rápidos para vários contatos</span><span class="chip todo">A definir</span></div></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">Em telas pequenas, arraste o mapa para o lado.</p>
+  </section>
+
+  <!-- DADOS DO SITE -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Wix Analytics · printerdobrasil.com.br · 21 ago a 19 nov 2026 (90 dias)</span>
+      <h2>Como os clientes usam o site</h2>
+      <p class="lede">O site funciona como ferramenta de trabalho: a pessoa entra, clica em um botão e sai. A ação principal é abrir chamado. O acesso à EOS Suite pelo site é bem menor do que imaginávamos.</p>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span class="v">≈ 29</span><span class="l">sessões por dia útil (1.984 no período)</span></div>
+      <div class="kpi"><span class="v">95%</span><span class="l">das sessões de segunda a sexta</span></div>
+      <div class="kpi"><span class="v">53%</span><span class="l">entram direto (favorito ou URL digitada)</span></div>
+      <div class="kpi"><span class="v">1 página</span><span class="l">por sessão, em média; 81% saem sem ver outra página</span></div>
+      <div class="kpi"><span class="v">68%</span><span class="l">acessam pelo computador</span></div>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <h3>Cliques nos botões de saída</h3>
+        <div class="bars">
+          <div class="bar-row"><span class="lab">Abrir chamado</span><div class="bar-track"><div class="bar-fill hi" style="width:100%"></div></div><span class="n">242</span></div>
+          <div class="bar-row"><span class="lab">EOS Suite</span><div class="bar-track"><div class="bar-fill hi" style="width:27.7%"></div></div><span class="n">67</span></div>
+          <div class="bar-row"><span class="lab">Printer Cloud</span><div class="bar-track"><div class="bar-fill" style="width:16.1%"></div></div><span class="n">39</span></div>
+          <div class="bar-row"><span class="lab">WhatsApp</span><div class="bar-track"><div class="bar-fill" style="width:7.4%"></div></div><span class="n">18</span></div>
+          <div class="bar-row"><span class="lab">E-mail contato</span><div class="bar-track"><div class="bar-fill" style="width:4.1%"></div></div><span class="n">10</span></div>
+        </div>
+        <p class="note">Soma dos botões e links com o mesmo destino em todas as páginas. 74% dos cliques em “Abrir chamado” acontecem na home.</p>
+      </div>
+      <div class="panel">
+        <h3>Sessões por dia da semana</h3>
+        <div class="bars">
+          <div class="bar-row"><span class="lab">Segunda</span><div class="bar-track"><div class="bar-fill" style="width:77.3%"></div></div><span class="n">334</span></div>
+          <div class="bar-row"><span class="lab">Terça</span><div class="bar-track"><div class="bar-fill hi" style="width:100%"></div></div><span class="n">432</span></div>
+          <div class="bar-row"><span class="lab">Quarta</span><div class="bar-track"><div class="bar-fill" style="width:94.2%"></div></div><span class="n">407</span></div>
+          <div class="bar-row"><span class="lab">Quinta</span><div class="bar-track"><div class="bar-fill" style="width:82.2%"></div></div><span class="n">355</span></div>
+          <div class="bar-row"><span class="lab">Sexta</span><div class="bar-track"><div class="bar-fill" style="width:83.6%"></div></div><span class="n">361</span></div>
+          <div class="bar-row"><span class="lab">Sábado</span><div class="bar-track"><div class="bar-fill" style="width:10.6%"></div></div><span class="n">46</span></div>
+          <div class="bar-row"><span class="lab">Domingo</span><div class="bar-track"><div class="bar-fill" style="width:11.3%"></div></div><span class="n">49</span></div>
+        </div>
+        <p class="note">Padrão de uso profissional: quase nada no fim de semana.</p>
+      </div>
+    </div>
+
+    <h3>As três jornadas que aparecem nos dados</h3>
+    <div class="journeys">
+      <article class="journey">
+        <span class="chip ok">Principal</span>
+        <h3>Abrir chamado</h3>
+        <div class="steps"><span class="step">Home ou /suporte</span><span class="arrow">→</span><span class="step">Botão “Abrir chamado”</span><span class="arrow">→</span><span class="step out">tins.com.br</span></div>
+        <p class="note">242 cliques. Home é a entrada de 58% das sessões e /suporte de 22%; nas duas, a maioria sai sem ver outra página. /suporte tem o maior tempo médio (2 min 58 s).</p>
+      </article>
+      <article class="journey">
+        <span class="chip warn">Menor que o esperado</span>
+        <h3>Acessar as plataformas</h3>
+        <div class="steps"><span class="step">Home</span><span class="arrow">→</span><span class="step">Botão “EOS Suite” / “Printer Cloud”</span><span class="arrow">→</span><span class="step out">eossuite.com.br</span></div>
+        <p class="note">67 cliques para a EOS Suite em 90 dias, cerca de 1 por dia útil. Quem usa a suite no dia a dia provavelmente entra direto pelo endereço ou por um favorito, sem passar pelo site.</p>
+      </article>
+      <article class="journey">
+        <span class="chip todo">Institucional</span>
+        <h3>Conhecer a empresa</h3>
+        <div class="steps"><span class="step">Busca no Google</span><span class="arrow">→</span><span class="step">Home</span><span class="arrow">→</span><span class="step">/aprinterdobrasil · /contato · /trabalheconosco</span></div>
+        <p class="note">44% das sessões chegam por busca orgânica. É o público de prospects e candidatos, não de usuários da suite.</p>
+      </article>
+    </div>
+
+    <div class="verdict">
+      <h3>A hipótese se confirma em parte</h3>
+      <ul>
+        <li><strong>Confirmado:</strong> clientes usam o site como atalho de trabalho, em dias úteis, entrando direto e saindo por um botão. Abrir chamado é o motivo principal.</li>
+        <li><strong>Não confirmado:</strong> o site não é a porta de entrada diária da EOS Suite. São cerca de 29 sessões por dia útil no total, e menos de 1 clique por dia no botão da suite.</li>
+        <li><strong>Para comunicação:</strong> banner ou popup na home e em /suporte alcança quem abre chamado. Para quem usa a suite, o canal certo é o popup no login e as notificações dentro da plataforma.</li>
+        <li><strong>Ponto novo no mapa:</strong> o portal de chamados (tins.com.br) é por onde passa o público mais frequente. Vale ver se ele permite exibir avisos.</li>
+      </ul>
+      <p class="note">Limites dos dados: o Wix conta visitantes por navegador e dispositivo, e redes corporativas podem juntar várias pessoas; os números são de sessões no site, não de logins na EOS Suite. Para medir o uso diário da suite, é preciso o relatório de acessos da própria plataforma.</p>
+    </div>
+  </section>
+
+  <!-- FICHAS -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Ficha de cada canal</span>
+      <h2>Quem alcança, para quê e quem cuida</h2>
+    </div>
+    <div class="cards">
+      <article class="card"><div class="bar" style="background:var(--c)"></div><h3>Site: banner e popup</h3>
+        <dl><dt>Alcança</dt><dd>≈ 29 sessões por dia útil; quem abre chamado (home e /suporte) e prospects vindos do Google</dd>
+        <dt>Bom para</dt><dd>Avisos para quem abre chamado, lançamentos, campanhas</dd>
+        <dt>Limite</dt><dd>Visita rápida (1 página); pouco alcance entre usuários da suite</dd>
+        <dt>Dono</dt><dd>Marketing</dd></dl></article>
+      <article class="card"><div class="bar" style="background:var(--c)"></div><h3>EOS Suite: popup no login</h3>
+        <dl><dt>Alcança</dt><dd>Todo usuário que acessa a plataforma</dd>
+        <dt>Bom para</dt><dd>Mudanças de funcionalidade, manutenção programada, avisos de uso</dd>
+        <dt>Limite</dt><dd>Não chega em quem não loga; some depois de fechado</dd>
+        <dt>Dono</dt><dd>Marketing + Produto</dd></dl></article>
+      <article class="card"><div class="bar" style="background:var(--c)"></div><h3>EOS Suite: notificações <span class="tag">a desenvolver</span></h3>
+        <dl><dt>Alcança</dt><dd>Usuários logados, com possibilidade de segmentar por cliente e perfil</dd>
+        <dt>Bom para</dt><dd>Substituir o WhatsApp dos implantadores em avisos operacionais</dd>
+        <dt>Limite</dt><dd>Depende de desenvolvimento</dd>
+        <dt>Dono</dt><dd>Produto (desenvolvimento) + Marketing (conteúdo)</dd></dl></article>
+      <article class="card"><div class="bar" style="background:var(--m)"></div><h3>E-mail para toda a base</h3>
+        <dl><dt>Alcança</dt><dd>Todos os contatos cadastrados</dd>
+        <dt>Bom para</dt><dd>Comunicados formais, registro oficial, mudanças contratuais</dd>
+        <dt>Limite</dt><dd>Qualidade da base; usuário final pode não estar cadastrado</dd>
+        <dt>Dono</dt><dd>Marketing</dd></dl></article>
+      <article class="card"><div class="bar" style="background:var(--y)"></div><h3>Implantadores</h3>
+        <dl><dt>Alcança</dt><dd>Gestores, TI e setores de cada instituição</dd>
+        <dt>Bom para</dt><dd>Treinamento, mudança de rotina, avisos locais, cartazes</dd>
+        <dt>Limite</dt><dd>Cada um faz de um jeito; sem registro central</dd>
+        <dt>Dono</dt><dd>Equipe de implantação</dd></dl></article>
+      <article class="card"><div class="bar" style="background:var(--k)"></div><h3>WhatsApp direto</h3>
+        <dl><dt>Alcança</dt><dd>Contatos-chave com número salvo</dd>
+        <dt>Bom para</dt><dd>Urgências, confirmação rápida, contato com decisor</dd>
+        <dt>Limite</dt><dd>Não escala; números pessoais; sem histórico na empresa</dd>
+        <dt>Dono</dt><dd>A definir (Comercial / CS)</dd></dl></article>
+    </div>
+  </section>
+
+  <!-- MATRIZ -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Jornada × canal</span>
+      <h2>Qual canal usar em cada momento do cliente</h2>
+      <p class="lede">Proposta inicial para validar com implantação e produto.</p>
+    </div>
+    <div class="legend">
+      <span><i class="dot p"></i>Canal principal</span>
+      <span><i class="dot s"></i>Apoio</span>
+      <span><i class="dot f"></i>Quando a notificação existir</span>
+    </div>
+    <div class="table-scroll">
+      <table class="matrix">
+        <thead><tr>
+          <th>Momento da jornada</th>
+          <th class="colc">Site</th><th class="colc">Popup login</th><th class="colc">Notificação</th>
+          <th class="colm">E-mail base</th><th class="coly">Implantador</th><th class="coly">Cartaz</th><th class="colk">WhatsApp</th>
+        </tr></thead>
+        <tbody>
+          <tr><th>Conhecer e contratar<small>Prospect avalia a EOS Suite</small></th>
+            <td><i class="dot p"></i></td><td></td><td></td><td><i class="dot s"></i></td><td></td><td></td><td><i class="dot s"></i></td></tr>
+          <tr><th>Implantação<small>Instalação, configuração, treinamento</small></th>
+            <td></td><td></td><td></td><td><i class="dot s"></i></td><td><i class="dot p"></i></td><td><i class="dot p"></i></td><td><i class="dot s"></i></td></tr>
+          <tr><th>Primeiro acesso<small>Usuário entra na suite pela primeira vez</small></th>
+            <td></td><td><i class="dot p"></i></td><td><i class="dot f"></i></td><td><i class="dot s"></i></td><td><i class="dot s"></i></td><td><i class="dot s"></i></td><td></td></tr>
+          <tr><th>Uso no dia a dia<small>Dúvidas, boas práticas, dicas</small></th>
+            <td></td><td><i class="dot s"></i></td><td><i class="dot f"></i></td><td></td><td><i class="dot s"></i></td><td><i class="dot s"></i></td><td></td></tr>
+          <tr><th>Mudança ou manutenção<small>Nova versão, indisponibilidade, mudança de fluxo</small></th>
+            <td></td><td><i class="dot p"></i></td><td><i class="dot f"></i></td><td><i class="dot p"></i></td><td><i class="dot s"></i></td><td><i class="dot s"></i></td><td><i class="dot s"></i></td></tr>
+          <tr><th>Urgência<small>Problema que afeta a operação agora</small></th>
+            <td></td><td><i class="dot s"></i></td><td><i class="dot f"></i></td><td><i class="dot s"></i></td><td><i class="dot p"></i></td><td></td><td><i class="dot p"></i></td></tr>
+          <tr><th>Novidades e campanhas<small>Novos recursos, eventos, conteúdo</small></th>
+            <td><i class="dot p"></i></td><td><i class="dot s"></i></td><td><i class="dot f"></i></td><td><i class="dot p"></i></td><td></td><td></td><td></td></tr>
+          <tr><th>Renovação e expansão<small>Contrato, novos módulos</small></th>
+            <td></td><td></td><td></td><td><i class="dot p"></i></td><td><i class="dot s"></i></td><td></td><td><i class="dot p"></i></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- IMPLANTADORES -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Levantamento com implantação</span>
+      <h2>Como cada implantador comunica hoje</h2>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Implantador</th><th>Método atual</th><th>Comunicação em massa</th><th>Sugestão dele</th></tr></thead>
+        <tbody>
+          <tr><th>Jesus</th><td>WhatsApp com pessoas específicas ou gestores</td><td>Pede comunicado interno no sistema da instituição</td><td>Pela plataforma</td></tr>
+          <tr><th>Chrys</th><td>WhatsApp + presencial; às vezes formaliza por e-mail</td><td>Fala com gestores ou pede uma circular</td><td>E-mail ou plataforma</td></tr>
+          <tr><th>Danilo</th><td>WhatsApp + presencial; formaliza por e-mail</td><td>WhatsApp para todos ou pede à TI um comunicado</td><td>TI do cliente envia aviso interno aos setores</td></tr>
+          <tr><th>Kevin</th><td>WhatsApp + presencial</td><td>Não informado</td><td>E-mail ou plataforma</td></tr>
+          <tr><th>Yuri</th><td>Pessoalmente com o responsável pelo setor</td><td>Não informado</td><td>Não informado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LEITURA -->
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Leitura do mapa</span>
+      <h2>O que o levantamento mostra</h2>
+    </div>
+    <div class="insights">
+      <div class="ins"><span class="big">4 de 5</span><strong>implantadores dependem do WhatsApp</strong><p>A comunicação operacional passa por números pessoais, sem histórico na empresa e sem padrão de mensagem.</p></div>
+      <div class="ins"><span class="big">3 de 5</span><strong>pedem comunicação pela plataforma</strong><p>A demanda por notificações dentro da EOS Suite vem de quem está na ponta. É o principal argumento para priorizar o desenvolvimento.</p></div>
+      <div class="ins"><span class="big">0</span><strong>fluxo padrão para comunicado em massa</strong><p>Cada um resolve de um jeito: circular, TI do cliente, WhatsApp para todos. Vale definir um roteiro único com modelos prontos.</p></div>
+      <div class="ins"><strong>Usuário final sem login é o ponto cego</strong><p>Quem só imprime e não acessa a suite não vê popup nem notificação. Para esse público, cartaz impresso e circular via TI do cliente continuam necessários.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <span class="eyebrow">Próximos passos</span>
+      <h2>Para fechar o mapa</h2>
+    </div>
+    <div class="cards">
+      <article class="card"><h3>Validar a matriz</h3><p class="note">Revisar com implantação e produto quais canais são principais em cada momento.</p></article>
+      <article class="card"><h3>Kit do implantador</h3><p class="note">Modelos de mensagem para WhatsApp e e-mail, modelo de circular para a TI do cliente e arte de cartaz para impressão.</p></article>
+      <article class="card"><h3>Especificar notificações na suite</h3><p class="note">Segmentação por cliente e perfil, histórico de avisos e confirmação de leitura.</p></article>
+      <article class="card"><h3>Definir donos</h3><p class="note">Quem aprova e quem dispara cada canal, principalmente o WhatsApp direto.</p></article>
+    </div>
+  </section>
+</div>
